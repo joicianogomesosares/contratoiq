@@ -332,7 +332,35 @@ function renderFiles(){
 function rmFile(i){ FILES.splice(i,1); renderFiles(); }
 
 // ---------- helpers ----------
-function extractJson(s){s=s.replace(/```json/gi,'').replace(/```/g,'').trim();var a=s.indexOf('{'),b=s.lastIndexOf('}'),c=s.indexOf('['),dd=s.lastIndexOf(']');if(c>-1&&(a===-1||c<a))return JSON.parse(s.slice(c,dd+1));return JSON.parse(s.slice(a,b+1));}
+function limparJsonStr(s){
+  // Remove markdown fences
+  s=s.replace(/```json[\s\S]*?\n/gi,'').replace(/```[\s\S]*?\n/g,'').replace(/```/g,'').trim();
+  // Remove caracteres de controle (exceto \n \r \t)
+  s=s.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g,'');
+  // Remove trailing commas antes de } ou ] (erro mais comum do Gemini)
+  s=s.replace(/,(\s*[}\]])/g,'$1');
+  // Remove comentarios // que Gemini às vezes insere
+  s=s.replace(/\/\/[^\n]*/g,'');
+  return s;
+}
+function tentarParse(s){
+  // Tenta 1: direto
+  try{return JSON.parse(s);}catch(e1){}
+  // Tenta 2: extrair primeiro array ou objeto completo
+  var ai=s.search(/[[{]/);
+  if(ai>=0){
+    var open=s[ai],close=open==='{' ? '}':']';
+    var depth=0;
+    for(var j=ai;j<s.length;j++){
+      if(s[j]===open)depth++;
+      else if(s[j]===close){depth--;if(depth===0){var cand=s.slice(ai,j+1);try{return JSON.parse(cand);}catch(e2){}try{return JSON.parse(limparJsonStr(cand));}catch(e3){}}}
+    }
+  }
+  // Tenta 3: reparar quebras de linha dentro de strings
+  try{var rep=s.replace(/"((?:[^"\\]|\\.)*)"/g,function(m,inner){return '"'+inner.replace(/\n/g,'\\n').replace(/\r/g,'\\r').replace(/\t/g,'\\t')+'"';});return JSON.parse(rep);}catch(e4){}
+  throw new Error('JSON inválido. Primeiros 200 chars: '+s.slice(0,200));
+}
+function extractJson(s){return tentarParse(limparJsonStr(s));};
 function chunkText(text,size){var out=[],i=0;text=text.replace(/\s+/g,' ');while(i<text.length){var end=Math.min(i+size,text.length);if(end<text.length){var sp=text.lastIndexOf(' ',end);if(sp>i)end=sp;}out.push(text.slice(i,end));i=end;}return out;}
 async function extractPdf(file){var buf=await file.arrayBuffer();var pdf=await pdfjsLib.getDocument({data:buf}).promise;var txt='';for(var p=1;p<=pdf.numPages;p++){var page=await pdf.getPage(p);var c=await page.getTextContent();txt+=c.items.map(function(it){return it.str;}).join(' ')+'\n';}return txt;}
 function log(m){var l=document.getElementById('log');l.classList.remove('hide');l.innerHTML+=m+'<br>';l.scrollTop=l.scrollHeight;}
