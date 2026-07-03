@@ -93,36 +93,170 @@ body{
     linear-gradient(180deg,var(--bg2) 0%,var(--bg) 55%,var(--bg2) 100%);
   transition:background-color .25s ease,color .25s ease;
 }
+/* ============================================================
+   LAYOUT RESPONSIVO — ContratoIQ
+   Mobile  (≤640px)  : tela cheia, nav bottom-bar
+   Tablet  (641-1023px): moldura centralizada, sem sidebar
+   Desktop (≥1024px)  : app-shell 3 colunas, edge-to-edge
+     col-1  240px  sidebar nav vertical fixa
+     col-2  flex-1 conteúdo principal (max ~720px)
+     col-3  300px  widgets direita (liga, missões, upsell)
+   ============================================================ */
+
+/* ---------- BASE: estrutura do "device" ----------
+   Em mobile/tablet: .phone é a moldura; .screen posicionado absolute dentro.
+   Em desktop: .phone e .screen se dissolvem num app-shell flat.              */
 .phone{
   width:430px;max-width:100%;height:880px;max-height:min(94vh,94dvh);background:var(--bg);
   border-radius:38px;overflow:hidden;position:relative;flex:none;
-  box-shadow:0 30px 70px var(--shadow), inset 0 0 0 8px var(--ink), inset 0 0 0 9px color-mix(in srgb, var(--ink) 85%, var(--bg2));
+  box-shadow:0 30px 70px var(--shadow), inset 0 0 0 8px var(--ink),
+             inset 0 0 0 9px color-mix(in srgb, var(--ink) 85%, var(--bg2));
   display:flex;flex-direction:column;
 }
-.screen{position:absolute;inset:9px;border-radius:30px;overflow:hidden;display:none;flex-direction:column;background:var(--bg)}
+.screen{
+  position:absolute;inset:9px;border-radius:30px;overflow:hidden;
+  display:none;flex-direction:column;background:var(--bg)
+}
 
-/* ================= RESPONSIVO ================= */
+/* ---------- MOBILE ≤640px ---------- */
 @media (max-width:640px){
-  body{ padding:0; gap:0; background:var(--bg); align-items:stretch; }
-  .phone{ width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; border-radius:0; box-shadow:none; }
-  .screen{ inset:0; border-radius:0; }
+  body{ padding:0;gap:0;background:var(--bg);align-items:stretch; }
+  .phone{ width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:none; }
+  .screen{ inset:0;border-radius:0; }
   .topbar{ padding-top:calc(16px + env(safe-area-inset-top)); }
   .statrow{ padding-top:calc(14px + env(safe-area-inset-top)); }
   .tabbar{ padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
   .gloss{ bottom:calc(18px + env(safe-area-inset-bottom)); }
+  .desktop-aside,.ds-sidebar,.ds-right{ display:none; }
 }
-@media (min-width:641px) and (max-width:1024px){
-  .phone{ width:min(430px,88vw); height:min(880px,90dvh); }
+
+/* ---------- TABLET 641-1023px ---------- */
+@media (min-width:641px) and (max-width:1023px){
+  body{ padding:24px;background:var(--bg2); }
+  .phone{ width:min(430px,92vw);height:min(880px,90dvh); }
+  .desktop-aside,.ds-sidebar,.ds-right{ display:none; }
+}
+
+/* ---------- DESKTOP ≥1024px — app-shell 3 colunas edge-to-edge ---------- */
+@media (min-width:1024px){
+  /* body vira o container do app-shell */
+  html,body{ height:100%;overflow:hidden; }
+  body{
+    padding:0;gap:0;align-items:stretch;justify-content:flex-start;
+    background:var(--bg);
+    display:grid;
+    grid-template-columns:240px 1fr 300px;
+    grid-template-rows:100dvh;
+    grid-template-areas:"sidebar main right";
+  }
+
+  /* Molda o phone como coluna central (área "main") */
+  .phone{
+    grid-area:main;
+    width:100%;height:100dvh;max-height:100dvh;max-width:100%;
+    border-radius:0;box-shadow:none;
+    background:var(--bg);
+    overflow:hidden;position:relative;
+    border-left:1px solid var(--line);
+    border-right:1px solid var(--line);
+  }
+  .screen{ inset:0;border-radius:0; }
+
+  /* Oculta a tabbar no desktop — nav fica na sidebar */
+  .tabbar{ display:none!important; }
+
+  /* === SIDEBAR ESQUERDA === */
+  .ds-sidebar{
+    grid-area:sidebar;
+    display:flex;flex-direction:column;gap:4px;
+    padding:20px 12px;
+    background:var(--bg);
+    border-right:1px solid var(--line);
+    overflow-y:auto;
+  }
+  .ds-sidebar::-webkit-scrollbar{ width:0; }
+
+  /* Logo no topo da sidebar */
+  .ds-logo{
+    display:flex;align-items:center;gap:10px;
+    padding:10px 10px 18px;
+    text-decoration:none;
+  }
+  .ds-logo .mark{
+    width:40px;height:40px;border-radius:12px;
+    background:var(--brand);display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 0 var(--brand-d);flex:none;
+  }
+  .ds-logo .mark svg{ width:22px;height:22px;color:#fff; }
+  .ds-logo .wordmark{
+    font-family:var(--font-display);font-weight:900;font-size:18px;
+    color:var(--ink);letter-spacing:-.02em;
+  }
+  .ds-logo .wordmark span{ color:var(--terra); }
+
+  /* Item de nav na sidebar */
+  .ds-nav{
+    display:flex;align-items:center;gap:12px;
+    padding:12px 14px;border-radius:14px;cursor:pointer;
+    font-weight:800;font-size:14px;color:var(--muted);
+    transition:.1s;letter-spacing:.01em;
+    text-transform:uppercase;
+  }
+  .ds-nav:hover{ background:var(--surface2);color:var(--ink); }
+  .ds-nav.active{ background:var(--brand-l);color:var(--brand-d); }
+  .ds-nav .ni{ font-size:22px;width:30px;text-align:center;flex:none; }
+  .ds-nav .nb{ flex:1; }
+
+  /* Separador da sidebar */
+  .ds-sep{ height:1px;background:var(--line);margin:8px 4px; }
+
+  /* === COLUNA DIREITA === */
+  .ds-right{
+    grid-area:right;
+    display:flex;flex-direction:column;gap:14px;
+    padding:24px 16px;
+    background:var(--bg);
+    overflow-y:auto;
+  }
+  .ds-right::-webkit-scrollbar{ width:0; }
+
+  /* Widget card genérico da coluna direita */
+  .ds-widget{
+    background:var(--surface);border:2px solid var(--line);
+    border-radius:18px;padding:18px;
+  }
+  .ds-widget-ttl{
+    font-weight:800;font-size:13px;letter-spacing:.06em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:12px;
+  }
+  .ds-widget-cta{
+    display:block;width:100%;margin-top:12px;
+    padding:11px;border-radius:12px;border:none;cursor:pointer;
+    font-family:var(--font-body);font-weight:800;font-size:13px;
+    letter-spacing:.04em;text-transform:uppercase;
+    background:var(--brand);color:#fff;
+    box-shadow:0 4px 0 var(--brand-d);
+  }
+  .ds-widget-cta:active{ transform:translateY(3px);box-shadow:0 1px 0 var(--brand-d); }
+
+  /* Ajustes dentro do conteúdo central no desktop:
+     oculta statrow estilo mobile (stats ficam na topbar desktop) */
+  .ds-topbar-desktop{
+    display:flex;align-items:center;gap:10px;
+    padding:14px 20px;background:var(--surface);
+    border-bottom:2px solid var(--line);
+  }
+  .ds-topbar-desktop .ds-stats{ display:flex;gap:8px;flex:1; }
+
+  /* No desktop a .statrow mobile some, substituta pela topbar desktop */
+  .statrow{ display:none; }
+}
+
+/* Esconde sidebar/right em telas pequenas */
+@media (max-width:1023px){
+  .ds-sidebar,.ds-right{ display:none!important; }
   .desktop-aside{ display:none; }
 }
-@media (min-width:1280px){
-  .desktop-aside{ display:flex; flex-direction:column; justify-content:center; gap:22px; width:380px; flex:none; color:var(--ink); }
-  .desktop-aside .display{ font-size:44px; }
-  .desktop-aside .sub{ font-size:16px; max-width:340px; }
-  .desktop-aside .feat{ display:flex; gap:12px; align-items:center; }
-  .desktop-aside .feat .ic{ font-size:22px; }
-}
-@media (max-width:1279px){ .desktop-aside{ display:none; } }
 .screen.active{display:flex;animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden}
@@ -323,14 +457,45 @@ h1.display{font-size:34px}
 </style>
 </head>
 <body>
-<div class="desktop-aside" aria-hidden="true">
-  <div class="mascot lg" data-deco="bulb"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/><path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/><path d="M40 66c3-2 7-2 10 0"/><path d="M50 20v56" stroke-dasharray="1 7"/></g></svg><span class="deco">💡</span></div>
-  <div class="display">Contrato<span style="color:var(--terra)">IQ</span></div>
-  <p class="sub">Trilhas que partem do zero e constroem domínio completo — no ritmo de um jogo, com a profundidade de um mestre.</p>
-  <div class="feat"><span class="ic">🧩</span><div><b>Entenda o porquê</b><div class="small muted">Cada ideia nasce de uma história real</div></div></div>
-  <div class="feat"><span class="ic">🔁</span><div><b>Errou? Recomeça mais fácil</b><div class="small muted">Ninguém fica pra trás, nunca</div></div></div>
-  <div class="feat"><span class="ic">🔥</span><div><b>Pouco por dia, sem pressa</b><div class="small muted">A ofensiva te puxa de volta</div></div></div>
-</div>
+
+<!-- ========= SIDEBAR ESQUERDA (só desktop ≥1024px) ========= -->
+<nav class="ds-sidebar" id="ds-sidebar">
+  <div class="ds-logo">
+    <div class="mark"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M32 55c3-3 8-3 11 0"/></g></svg></div>
+    <div class="wordmark">Contrato<span>IQ</span></div>
+  </div>
+  <div class="ds-sep"></div>
+  <div class="ds-nav active" id="nav-home" onclick="go('s-home');dsSetActive('nav-home')">
+    <span class="ni">🏠</span><span class="nb">Início</span>
+  </div>
+  <div class="ds-nav" id="nav-trilha" onclick="go('s-sections');dsSetActive('nav-trilha')">
+    <span class="ni">🗺️</span><span class="nb">Trilha</span>
+  </div>
+  <div class="ds-nav" id="nav-liga" onclick="go('s-league');dsSetActive('nav-liga')">
+    <span class="ni">🏆</span><span class="nb">Liga</span>
+  </div>
+  <div class="ds-sep"></div>
+  <div class="ds-nav" id="nav-perfil" onclick="go('s-profile');dsSetActive('nav-perfil')">
+    <span class="ni">🦊</span><span class="nb">Perfil</span>
+  </div>
+  <div class="ds-nav" id="nav-settings" onclick="go('s-settings');dsSetActive('nav-settings')">
+    <span class="ni">⚙️</span><span class="nb">Configurações</span>
+  </div>
+  <div class="ds-sep"></div>
+  <div class="ds-nav" onclick="toggleTheme()" id="nav-theme">
+    <span class="ni" id="ds-theme-icon">🌙</span><span class="nb" id="ds-theme-label">Tema escuro</span>
+  </div>
+  <div style="flex:1"></div>
+  <div style="padding:10px 14px 6px">
+    <div class="small muted" style="font-size:11px;font-weight:700;letter-spacing:.04em">SUAS ESTATÍSTICAS</div>
+    <div style="display:flex;gap:10px;margin-top:10px;flex-wrap:wrap">
+      <div class="stat flame" style="font-size:13px;padding:5px 10px">🔥 <span data-st="streak">0</span></div>
+      <div class="stat gem" style="font-size:13px;padding:5px 10px">💎 <span data-st="gems">0</span></div>
+      <div class="stat heart" style="font-size:13px;padding:5px 10px">❤️ <span data-st="hearts">5</span></div>
+    </div>
+  </div>
+</nav>
+
 <div class="phone">
 
   <!-- ============ 1. LANDING ============ -->
@@ -782,6 +947,85 @@ h1.display{font-size:34px}
 
 </div>
 
+<!-- ========= COLUNA DIREITA (só desktop ≥1024px) ========= -->
+<aside class="ds-right" id="ds-right">
+
+  <!-- Stats resumidos -->
+  <div class="ds-widget" style="display:flex;gap:10px;flex-wrap:wrap;padding:14px 16px">
+    <div class="stat flame">🔥 <span data-st="streak">0</span></div>
+    <div class="stat gem">💎 <span data-st="gems">0</span></div>
+    <div class="stat heart">❤️ <span data-st="hearts">5</span></div>
+    <div style="flex:1"></div>
+    <div onclick="go('s-profile')" style="width:36px;height:36px;border-radius:50%;background:var(--terra);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;box-shadow:0 3px 0 var(--terra-d)">🦊</div>
+  </div>
+
+  <!-- Divisão / Liga -->
+  <div class="ds-widget">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div class="ds-widget-ttl" style="margin:0">Liga Prata</div>
+      <button class="link" onclick="go('s-league')" style="font-size:12px">VER DIVISÃO</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="font-size:28px">🥈</div>
+      <div style="flex:1">
+        <div class="small b">Faltam 4 dias</div>
+        <div class="small muted">Top 7 sobem para o Ouro</div>
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <div style="display:flex;gap:8px;align-items:center">
+        <div style="flex:1;height:8px;background:var(--bg);border-radius:6px;overflow:hidden;border:1.5px solid var(--line)"><div style="width:28%;height:100%;background:var(--amber);border-radius:6px"></div></div>
+        <div class="small b muted">8°</div>
+      </div>
+      <div class="small muted" style="margin-top:5px">100💎 para o top 7</div>
+    </div>
+    <button class="ds-widget-cta" onclick="go('s-league')">ENTRAR NO RANKING</button>
+  </div>
+
+  <!-- Missões do dia -->
+  <div class="ds-widget">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div class="ds-widget-ttl" style="margin:0">Missões do dia</div>
+      <button class="link" style="font-size:12px">VER TODAS</button>
+    </div>
+    <div class="col gap10">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="font-size:22px">⚡</div>
+        <div style="flex:1">
+          <div class="small b">Ganhe 10 XP</div>
+          <div style="height:6px;background:var(--bg);border-radius:4px;overflow:hidden;border:1.5px solid var(--line);margin-top:5px"><div style="width:0%;height:100%;background:var(--amber);border-radius:4px"></div></div>
+          <div class="small muted" style="margin-top:3px">0 / 10</div>
+        </div>
+        <div style="font-size:20px">🎁</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="font-size:22px">🔁</div>
+        <div style="flex:1">
+          <div class="small b">Revise 1 conceito</div>
+          <div style="height:6px;background:var(--bg);border-radius:4px;overflow:hidden;border:1.5px solid var(--line);margin-top:5px"><div style="width:0%;height:100%;background:var(--brand);border-radius:4px"></div></div>
+          <div class="small muted" style="margin-top:3px">0 / 1</div>
+        </div>
+        <div style="font-size:20px">🎁</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revisão de hoje -->
+  <div class="ds-widget">
+    <div class="ds-widget-ttl">Revisão de hoje</div>
+    <div style="display:flex;align-items:center;gap:10px">
+      <div style="font-size:28px">🔁</div>
+      <div style="flex:1">
+        <div class="small b">3 conceitos esmaecendo</div>
+        <div class="small muted">Revise para não esquecer</div>
+      </div>
+      <div class="b" style="color:var(--amber-d)">+30💎</div>
+    </div>
+    <button class="ds-widget-cta" onclick="go('s-review')">REVISAR AGORA</button>
+  </div>
+
+</aside>
+
 <script>
 // ---------- TEMA (claro/escuro) ----------
 // Persistido em localStorage; aplica no <html> via [data-theme]. Detecta
@@ -797,10 +1041,20 @@ function aplicarTema(t){
   var ti=document.getElementById('theme-icon-settings'); if(ti) ti.textContent=escuro?'☀️':'🌙';
   var td=document.getElementById('theme-desc-settings'); if(td) td.textContent=escuro?'Ativado — mais confortável à noite':'Reduz brilho para leitura à noite';
   var tt=document.getElementById('theme-tgl-settings'); if(tt) tt.classList.toggle('on',escuro);
+  if(typeof _syncDsTheme!=='undefined') _syncDsTheme();
 }
 function toggleTheme(){
   var atual=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
   aplicarTema(atual==='dark'?'light':'dark');
+}
+function dsSetActive(id){
+  document.querySelectorAll('.ds-nav').forEach(function(n){ n.classList.remove('active'); });
+  var el=document.getElementById(id); if(el) el.classList.add('active');
+}
+function _syncDsTheme(){
+  var dark=document.documentElement.getAttribute('data-theme')==='dark';
+  var i=document.getElementById('ds-theme-icon'); if(i) i.textContent=dark?'☀️':'🌙';
+  var l=document.getElementById('ds-theme-label'); if(l) l.textContent=dark?'Tema claro':'Tema escuro';
 }
 (function initTema(){
   var salvo=null;
