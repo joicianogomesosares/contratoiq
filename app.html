@@ -7,89 +7,122 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+// Aplica o tema salvo ANTES do primeiro paint, pra não piscar claro→escuro.
+(function(){
+  try{
+    var t = localStorage.getItem('contratoiq_theme');
+    if(!t){ t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'; }
+    document.documentElement.setAttribute('data-theme', t);
+  }catch(e){}
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <style>
+/* ========================================================================
+   CONTRATOIQ — sistema de design v2
+   Inspirado na linguagem visual de apps de trilha gamificados (nós de
+   caminho, cards de seção, pills de status) mas com paleta, mascote,
+   tipografia e proporções próprias. Suporta tema claro E escuro via
+   [data-theme] no <html>, alternável e persistido em localStorage.
+   ======================================================================== */
 :root{
-  --cream:#F6EEE0; --cream2:#FBF5EA; --paper:#FFFDF8;
-  --ink:#2A2620; --ink2:#5C544A; --muted:#8B8275;
-  --green:#3F7D5B; --green-d:#2F5E44; --green-l:#E6F0E8;
-  --amber:#E8A53D; --amber-d:#C8821C; --gold:#F2C14E;
-  --terra:#C8643C; --terra-d:#A84E2C; --terra-l:#F7E5DB;
-  --blue:#3E6B8C; --purple:#6B5B8A;
-  --line:#E5D9C5; --line2:#D8C9B0;
-  --shadow:#D8C7AD;
-  --ok:#3F7D5B; --err:#C8643C;
   --r:18px;
+  --font-display:'Fraunces',serif;
+  --font-body:'Inter',system-ui,sans-serif;
+
+  /* ---- paleta neutra: TEMA CLARO (padrão) ---- */
+  --bg:#F6EEE0; --bg2:#EFE4D0; --surface:#FFFDF8; --surface2:#FBF5EA;
+  --ink:#2A2620; --ink2:#5C544A; --muted:#8B8275;
+  --line:#E5D9C5; --line2:#D8C9B0; --shadow:#D8C7AD;
+  --overlay:rgba(42,38,32,.5);
+
+  /* ---- cor de marca ContratoIQ (não é o verde/laranja padrão de apps de
+     idioma — é floresta profunda + terracota, tom "biblioteca") ---- */
+  --brand:#2F6B4F; --brand-d:#1F4E38; --brand-l:#E1EEE5;
+  --amber:#DB9A31; --amber-d:#B87A18; --gold:#EFBB3E;
+  --terra:#C05A34; --terra-d:#9C4526; --terra-l:#F5E1D6;
+  --blue:#3C6B90; --blue-d:#2A4E6B; --blue-l:#E1EBF2;
+  --violet:#6B4FA0; --violet-d:#503A7A; --violet-l:#EBE3F5;
+  --rose:#B84A6B; --rose-d:#8F3653; --rose-l:#F5E1E8;
+
+  --ok:var(--brand); --err:var(--terra);
+  --heart:#D1495B;
+
+  /* famílias de cor por seção (5, cíclicas — igual ao princípio de "cada
+     bloco do esqueleto tem identidade visual própria") */
+  --sec1:var(--brand); --sec1-d:var(--brand-d); --sec1-l:var(--brand-l);
+  --sec2:var(--violet); --sec2-d:var(--violet-d); --sec2-l:var(--violet-l);
+  --sec3:var(--terra); --sec3-d:var(--terra-d); --sec3-l:var(--terra-l);
+  --sec4:var(--blue); --sec4-d:var(--blue-d); --sec4-l:var(--blue-l);
+  --sec5:var(--rose); --sec5-d:var(--rose-d); --sec5-l:var(--rose-l);
 }
+
+/* ---- TEMA ESCURO ---- */
+[data-theme="dark"]{
+  --bg:#181510; --bg2:#100E0B; --surface:#221E17; --surface2:#2A2519;
+  --ink:#F3EBDC; --ink2:#C9BCA4; --muted:#8C8271;
+  --line:#3A3226; --line2:#463C2C; --shadow:#0C0A07;
+  --overlay:rgba(0,0,0,.65);
+
+  --brand:#4FA97A; --brand-d:#2F6B4F; --brand-l:#1D2E24;
+  --amber:#F0B24E; --amber-d:#C8821C; --gold:#F2C14E;
+  --terra:#E07A50; --terra-d:#B85832; --terra-l:#332119;
+  --blue:#6FA1C7; --blue-d:#3C6B90; --blue-l:#1C2732;
+  --violet:#A98AE0; --violet-d:#7A5CBF; --violet-l:#251F35;
+  --rose:#E084A0; --rose-d:#B84A6B; --rose-l:#301E26;
+
+  --sec1:var(--brand); --sec1-d:var(--brand-d); --sec1-l:var(--brand-l);
+  --sec2:var(--violet); --sec2-d:var(--violet-d); --sec2-l:var(--violet-l);
+  --sec3:var(--terra); --sec3-d:var(--terra-d); --sec3-l:var(--terra-l);
+  --sec4:var(--blue); --sec4-d:var(--blue-d); --sec4-l:var(--blue-l);
+  --sec5:var(--rose); --sec5-d:var(--rose-d); --sec5-l:var(--rose-l);
+}
+
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+html{color-scheme:light}
+html[data-theme="dark"]{color-scheme:dark}
 body{
-  font-family:'Inter',system-ui,sans-serif;color:var(--ink);
-  min-height:100dvh;
-  /* MOBILE-FIRST: no celular o app preenche a tela inteira, sem moldura, sem
-     fundo decorativo (ele so aparece no desktop, onde sobra espaco ao redor). */
-  background:var(--cream);
+  font-family:var(--font-body);color:var(--ink);
+  display:flex;align-items:center;justify-content:center;min-height:100dvh;padding:16px;gap:56px;
+  background:
+    radial-gradient(1100px 760px at 12% -12%, color-mix(in srgb, var(--brand) 14%, transparent), transparent 58%),
+    radial-gradient(950px 680px at 108% 8%, color-mix(in srgb, var(--terra) 12%, transparent), transparent 55%),
+    radial-gradient(700px 520px at 50% 115%, color-mix(in srgb, var(--amber) 10%, transparent), transparent 55%),
+    linear-gradient(180deg,var(--bg2) 0%,var(--bg) 55%,var(--bg2) 100%);
+  transition:background-color .25s ease,color .25s ease;
+}
+.phone{
+  width:430px;max-width:100%;height:880px;max-height:min(94vh,94dvh);background:var(--bg);
+  border-radius:38px;overflow:hidden;position:relative;flex:none;
+  box-shadow:0 30px 70px var(--shadow), inset 0 0 0 8px var(--ink), inset 0 0 0 9px color-mix(in srgb, var(--ink) 85%, var(--bg2));
   display:flex;flex-direction:column;
 }
+.screen{position:absolute;inset:9px;border-radius:30px;overflow:hidden;display:none;flex-direction:column;background:var(--bg)}
 
-/* -------- MOBILE (base, <=1023px): app ocupa 100% da tela -------- */
-.desktop-aside{ display:none; }
-.phone{
-  width:100%;flex:1;min-height:100dvh;background:var(--cream);
-  position:relative;overflow:hidden;display:flex;flex-direction:column;
+/* ================= RESPONSIVO ================= */
+@media (max-width:640px){
+  body{ padding:0; gap:0; background:var(--bg); align-items:stretch; }
+  .phone{ width:100vw; max-width:100vw; height:100dvh; max-height:100dvh; border-radius:0; box-shadow:none; }
+  .screen{ inset:0; border-radius:0; }
+  .topbar{ padding-top:calc(16px + env(safe-area-inset-top)); }
+  .statrow{ padding-top:calc(14px + env(safe-area-inset-top)); }
+  .tabbar{ padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
+  .gloss{ bottom:calc(18px + env(safe-area-inset-bottom)); }
 }
-.screen{position:absolute;inset:0;overflow:hidden;display:none;flex-direction:column;background:var(--cream)}
-/* Respeita notch / ilha dinamica / barra de gestos (iOS/Android) */
-.topbar{ padding-top:calc(16px + env(safe-area-inset-top)); }
-.statrow{ padding-top:calc(14px + env(safe-area-inset-top)); }
-.tabbar{ padding-bottom:calc(10px + env(safe-area-inset-bottom)); }
-.gloss{ bottom:calc(18px + env(safe-area-inset-bottom)); }
-
-/* ============================================================
-   DESKTOP / TABLET LARGO (>=1024px): NAO e mais "um celular no
-   canto". O palco preenche a viewport inteira com o fundo de
-   marca; a esquerda um hero grande, a direita o app como um
-   PAINEL DE APLICACAO alto e amplo (nao um telefone).
-   ============================================================ */
-@media (min-width:1024px){
-  body{
-    flex-direction:row; align-items:stretch; justify-content:center;
-    gap:clamp(32px,5vw,80px); padding:clamp(24px,4vh,56px) clamp(32px,5vw,72px);
-    background:
-      radial-gradient(1100px 760px at 10% -10%, rgba(63,125,91,.18), transparent 58%),
-      radial-gradient(950px 680px at 112% 6%, rgba(200,100,60,.14), transparent 55%),
-      radial-gradient(760px 560px at 40% 118%, rgba(232,165,61,.11), transparent 55%),
-      linear-gradient(180deg,#F2E8D5 0%,#E9DFCB 55%,#E2D5BA 100%);
-  }
-  .desktop-aside{
-    display:flex;flex-direction:column;justify-content:center;gap:26px;
-    flex:1 1 0;max-width:560px;color:var(--ink);align-self:center;
-  }
-  .desktop-aside .display{ font-size:clamp(40px,4.4vw,60px); }
-  .desktop-aside .sub{ font-size:17px;line-height:1.55;max-width:440px; }
-  .desktop-aside .feat{ display:flex;gap:14px;align-items:flex-start; }
-  .desktop-aside .feat .ic{ font-size:26px;line-height:1; }
-  /* O "app" vira um painel alto, encostado, com respiro vertical de tela cheia.
-     Largura de leitura confortavel — largo o bastante pra nao parecer telefone,
-     estreito o bastante pra a UI vertical (trilha, cards) respirar bem. */
-  .phone{
-    flex:0 0 clamp(460px,34vw,560px);
-    width:clamp(460px,34vw,560px);min-height:0;height:auto;
-    align-self:stretch;max-height:calc(100dvh - clamp(48px,8vh,112px));
-    border-radius:28px;background:var(--cream);
-    box-shadow:0 30px 80px rgba(60,45,25,.28), 0 0 0 1px rgba(42,38,32,.06);
-  }
-  .screen{ border-radius:28px; }
-  /* Telas de texto longo nao devem esticar a linha inteira: miolo legivel.
-     Trilha, cards e listas ja ficam otimos na largura do painel. */
-  #s-lesson .scroll > .pad,
-  #s-onb1 .scroll, #s-onb2 .scroll, #s-onb3 .scroll{ }
+@media (min-width:641px) and (max-width:1024px){
+  .phone{ width:min(430px,88vw); height:min(880px,90dvh); }
+  .desktop-aside{ display:none; }
 }
-
-/* Desktop MUITO amplo (>=1600px): painel um pouco maior, hero mais generoso. */
-@media (min-width:1600px){
-  .phone{ flex-basis:600px;width:600px; }
-  .desktop-aside{ max-width:620px; }
+@media (min-width:1280px){
+  .desktop-aside{ display:flex; flex-direction:column; justify-content:center; gap:22px; width:380px; flex:none; color:var(--ink); }
+  .desktop-aside .display{ font-size:44px; }
+  .desktop-aside .sub{ font-size:16px; max-width:340px; }
+  .desktop-aside .feat{ display:flex; gap:12px; align-items:center; }
+  .desktop-aside .feat .ic{ font-size:22px; }
 }
+@media (max-width:1279px){ .desktop-aside{ display:none; } }
 .screen.active{display:flex;animation:fade .35s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .scroll{flex:1;overflow-y:auto;overflow-x:hidden}
@@ -97,8 +130,8 @@ body{
 .pad{padding:22px}
 
 /* ---------- typography ---------- */
-.display{font-family:'Fraunces',serif;font-weight:900;line-height:1.04;letter-spacing:-.02em}
-.serif{font-family:'Fraunces',serif}
+.display{font-family:var(--font-display);font-weight:900;line-height:1.04;letter-spacing:-.02em}
+.serif{font-family:var(--font-display)}
 h1.display{font-size:34px}
 .eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--terra)}
 .sub{color:var(--ink2);font-size:15px;line-height:1.5}
@@ -106,69 +139,74 @@ h1.display{font-size:34px}
 /* ---------- buttons (game 3D) ---------- */
 .btn{
   display:flex;align-items:center;justify-content:center;gap:9px;width:100%;
-  font-family:'Inter';font-weight:800;font-size:16px;letter-spacing:.01em;
+  font-family:var(--font-body);font-weight:800;font-size:16px;letter-spacing:.01em;
   padding:16px 18px;border:none;border-radius:16px;cursor:pointer;color:#fff;
-  background:var(--green);box-shadow:0 5px 0 var(--green-d);transition:.06s;user-select:none;
+  background:var(--brand);box-shadow:0 5px 0 var(--brand-d);transition:.06s;user-select:none;
 }
-.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--green-d)}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 var(--brand-d)}
 .btn.amber{background:var(--amber);box-shadow:0 5px 0 var(--amber-d)}
 .btn.terra{background:var(--terra);box-shadow:0 5px 0 var(--terra-d)}
-.btn.ghost{background:var(--paper);color:var(--ink);box-shadow:0 5px 0 var(--line2);border:2px solid var(--line)}
+.btn.ghost{background:var(--surface);color:var(--ink);box-shadow:0 5px 0 var(--line2);border:2px solid var(--line)}
 .btn.ghost:active{box-shadow:0 1px 0 var(--line2)}
-.btn.sm{padding:11px 14px;font-size:14px;border-radius:13px;box-shadow:0 4px 0 var(--green-d)}
-.btn.sm:active{box-shadow:0 1px 0 var(--green-d)}
+.btn.sm{padding:11px 14px;font-size:14px;border-radius:13px;box-shadow:0 4px 0 var(--brand-d)}
+.btn.sm:active{box-shadow:0 1px 0 var(--brand-d)}
 .btn.block{width:100%}
-.link{background:none;border:none;color:var(--green-d);font-weight:700;font-family:'Inter';font-size:14px;cursor:pointer;padding:8px}
+.btn:disabled{cursor:default}
+.link{background:none;border:none;color:var(--brand-d);font-weight:700;font-family:var(--font-body);font-size:14px;cursor:pointer;padding:8px}
 .icn{width:22px;height:22px;display:inline-block;vertical-align:middle}
 
 /* ---------- top bar ---------- */
-.topbar{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--paper);border-bottom:2px solid var(--line)}
-.back{width:38px;height:38px;border-radius:12px;background:var(--cream2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font-size:18px;color:var(--ink)}
+.topbar{display:flex;align-items:center;gap:12px;padding:16px 18px;background:var(--surface);border-bottom:2px solid var(--line)}
+.back{width:38px;height:38px;border-radius:12px;background:var(--surface2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font-size:18px;color:var(--ink)}
 .back:active{transform:scale(.92)}
 .topttl{font-weight:800;font-size:16px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .crumb{font-size:11px;color:var(--muted);font-weight:600}
 
 /* ---------- pills / stats ---------- */
-.stat{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;padding:7px 12px;border-radius:30px;background:var(--paper);border:2px solid var(--line)}
+.stat{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;padding:7px 12px;border-radius:30px;background:var(--surface);border:2px solid var(--line)}
 .stat.flame{color:var(--terra)}
 .stat.gem{color:var(--blue)}
-.stat.heart{color:#D14B4B}
-.statrow{display:flex;gap:9px;padding:14px 18px;background:var(--cream);align-items:center}
+.stat.heart{color:var(--heart)}
+.statrow{display:flex;gap:9px;padding:14px 18px;background:var(--bg);align-items:center}
+.themetoggle{width:40px;height:40px;border-radius:50%;background:var(--surface);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;flex:none}
+.themetoggle:active{transform:scale(.92)}
 
 /* ---------- cards ---------- */
-.card{background:var(--paper);border:2px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 4px 0 var(--shadow)}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:0 4px 0 var(--shadow)}
 .card.flat{box-shadow:none}
 .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:4px 10px;border-radius:20px;background:var(--terra-l);color:var(--terra-d)}
-.tag.green{background:var(--green-l);color:var(--green-d)}
-.tag.amber{background:#FBEFD2;color:var(--amber-d)}
+.tag.green{background:var(--brand-l);color:var(--brand-d)}
+.tag.amber{background:color-mix(in srgb, var(--amber) 22%, var(--surface));color:var(--amber-d)}
 
-/* ---------- node / trilha ---------- */
-.path{display:flex;flex-direction:column;align-items:center;gap:0;padding:8px 0 30px}
+/* ---------- node / trilha (path em ziguezague, estilo mapa de jogo) ---------- */
+.path{display:flex;flex-direction:column;align-items:center;gap:0;padding:14px 0 34px;position:relative}
 .node{position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.node.off-l{align-self:flex-start;margin-left:14%}
+.node.off-r{align-self:flex-end;margin-right:14%}
 .bub{width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;
-  border:none;box-shadow:0 7px 0 var(--green-d), inset 0 -4px 8px rgba(0,0,0,.12);background:var(--green);color:#fff;transition:.08s}
-.node:active .bub{transform:translateY(5px);box-shadow:0 2px 0 var(--green-d), inset 0 -4px 8px rgba(0,0,0,.12)}
+  border:none;box-shadow:0 7px 0 var(--brand-d), inset 0 -4px 8px rgba(0,0,0,.12);background:var(--brand);color:#fff;transition:.08s}
+.node:active .bub{transform:translateY(5px);box-shadow:0 2px 0 var(--brand-d), inset 0 -4px 8px rgba(0,0,0,.12)}
 .bub.done{background:var(--gold);box-shadow:0 7px 0 var(--amber-d), inset 0 -4px 8px rgba(0,0,0,.12)}
-.bub.lock{background:#CFC4B0;box-shadow:0 7px 0 #B3A78F;color:#8a8170;cursor:default}
+.bub.lock{background:var(--line2);box-shadow:0 7px 0 var(--shadow), inset 0 -4px 8px rgba(0,0,0,.12);color:var(--muted);cursor:default}
 .bub.active{background:var(--terra);box-shadow:0 7px 0 var(--terra-d), inset 0 -4px 8px rgba(0,0,0,.12)}
 .bub.active::after{content:"";position:absolute;width:96px;height:96px;border-radius:50%;border:3px dashed var(--terra);opacity:.45;animation:spin 9s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 .nlabel{font-size:12px;font-weight:700;color:var(--ink2);margin-top:8px;max-width:130px;text-align:center}
 .connect{width:5px;height:34px;background:repeating-linear-gradient(var(--line2) 0 7px,transparent 7px 14px);margin:2px 0}
-.startflag{position:absolute;top:-14px;right:-58px;background:var(--paper);border:2px solid var(--terra);color:var(--terra-d);font-weight:800;font-size:11px;padding:5px 9px;border-radius:10px;box-shadow:0 3px 0 var(--line2);white-space:nowrap}
+.startflag{position:absolute;top:-14px;right:-58px;background:var(--surface);border:2px solid var(--terra);color:var(--terra-d);font-weight:800;font-size:11px;padding:5px 9px;border-radius:10px;box-shadow:0 3px 0 var(--line2);white-space:nowrap;z-index:3}
 .startflag::before{content:"";position:absolute;left:-7px;top:11px;border:6px solid transparent;border-right-color:var(--terra)}
 
 /* ---------- list row ---------- */
-.row{display:flex;align-items:center;gap:14px;padding:15px;background:var(--paper);border:2px solid var(--line);border-radius:15px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);transition:.07s}
+.row{display:flex;align-items:center;gap:14px;padding:15px;background:var(--surface);border:2px solid var(--line);border-radius:15px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);transition:.07s}
 .row:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
 .row.lock{opacity:.55;box-shadow:none;cursor:default}
 .row.lock:active{transform:none}
-.ricon{width:48px;height:48px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--green-l)}
+.ricon{width:48px;height:48px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--brand-l)}
 .rmain{flex:1;min-width:0}
 .rttl{font-weight:800;font-size:15px;margin-bottom:3px}
 .rsub{font-size:12px;color:var(--muted);font-weight:600}
-.rprog{height:7px;border-radius:6px;background:var(--cream);overflow:hidden;margin-top:8px}
-.rprog>i{display:block;height:100%;background:var(--green);border-radius:6px}
+.rprog{height:7px;border-radius:6px;background:var(--bg);overflow:hidden;margin-top:8px}
+.rprog>i{display:block;height:100%;background:var(--brand);border-radius:6px}
 
 /* ---------- progress ring ---------- */
 .ring{position:relative;width:120px;height:120px}
@@ -176,59 +214,99 @@ h1.display{font-size:34px}
 .ringc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 
 /* ---------- lesson ---------- */
-.lessbar{height:14px;background:var(--cream2);border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.lessbar{height:14px;background:var(--surface2);border-radius:10px;overflow:hidden;border:2px solid var(--line)}
 .lessbar>i{display:block;height:100%;background:linear-gradient(var(--gold),var(--amber));border-radius:8px;transition:.4s}
-.bubble{background:var(--paper);border:2px solid var(--line);border-radius:18px;border-top-left-radius:4px;padding:16px;font-size:15px;line-height:1.55;box-shadow:0 4px 0 var(--shadow)}
-.mascot{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--green),var(--green-d));display:flex;align-items:center;justify-content:center;font-size:34px;flex:none;box-shadow:0 5px 0 var(--green-d)}
+.bubble{background:var(--surface);border:2px solid var(--line);border-radius:18px;border-top-left-radius:4px;padding:16px;font-size:15px;line-height:1.55;box-shadow:0 4px 0 var(--shadow)}
 .term{color:var(--terra-d);font-weight:800;border-bottom:2px dotted var(--terra);cursor:pointer}
-.opt{display:flex;align-items:center;gap:12px;padding:15px;border:2px solid var(--line);border-radius:15px;background:var(--paper);cursor:pointer;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--shadow);transition:.07s}
+.opt{display:flex;align-items:center;gap:12px;padding:15px;border:2px solid var(--line);border-radius:15px;background:var(--surface);cursor:pointer;font-weight:700;font-size:15px;box-shadow:0 4px 0 var(--shadow);transition:.07s}
 .opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
-.opt.sel{border-color:var(--green);background:var(--green-l)}
-.opt.right{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+.opt.sel{border-color:var(--brand);background:var(--brand-l)}
+.opt.right{border-color:var(--brand);background:var(--brand-l);color:var(--brand-d)}
 .opt.wrong{border-color:var(--terra);background:var(--terra-l);color:var(--terra-d)}
-.opt .k{width:30px;height:30px;border-radius:9px;background:var(--cream2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
+.opt .k{width:30px;height:30px;border-radius:9px;background:var(--surface2);border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;flex:none}
 .feedback{padding:16px;border-radius:15px;font-weight:600;font-size:14px;line-height:1.5}
-.feedback.ok{background:var(--green-l);color:var(--green-d);border:2px solid var(--green)}
+.feedback.ok{background:var(--brand-l);color:var(--brand-d);border:2px solid var(--brand)}
 .feedback.no{background:var(--terra-l);color:var(--terra-d);border:2px solid var(--terra)}
+.warn{padding:16px;border-radius:15px;font-weight:600;font-size:14px;line-height:1.5;background:var(--terra-l);color:var(--terra-d);border:2px solid var(--terra)}
 
 /* ---------- glossary tooltip ---------- */
-.gloss{position:absolute;left:18px;right:18px;bottom:18px;background:var(--ink);color:var(--cream);border-radius:16px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:none;z-index:40}
+.gloss{position:absolute;left:18px;right:18px;bottom:18px;background:var(--ink);color:var(--bg);border-radius:16px;padding:16px;box-shadow:0 12px 30px rgba(0,0,0,.4);display:none;z-index:40}
 .gloss.show{display:block;animation:fade .25s}
 .gloss b{color:var(--gold)}
-.gloss .al{display:block;margin-top:7px;font-style:italic;color:#cdbfa6;font-size:13px}
+.gloss .al{display:block;margin-top:7px;font-style:italic;color:color-mix(in srgb, var(--bg) 70%, var(--ink2));font-size:13px}
 .gloss .x{position:absolute;top:10px;right:12px;cursor:pointer;font-weight:800;opacity:.7}
 
 /* ---------- bottom nav ---------- */
-.tabbar{display:flex;background:var(--paper);border-top:2px solid var(--line);padding:8px 6px 10px}
+.tabbar{display:flex;background:var(--surface);border-top:2px solid var(--line);padding:8px 6px 10px}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px;cursor:pointer;color:var(--muted);font-size:10px;font-weight:700;border-radius:12px}
-.tab.on{color:var(--green-d)}
-.tab.on .ti{background:var(--green-l)}
+.tab.on{color:var(--brand-d)}
+.tab.on .ti{background:var(--brand-l)}
 .ti{width:46px;height:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px}
 
 /* ---------- inputs ---------- */
-.field{width:100%;padding:15px;border:2px solid var(--line);border-radius:14px;font-family:'Inter';font-size:15px;font-weight:600;background:var(--paper);color:var(--ink);margin-bottom:12px}
-.field:focus{outline:none;border-color:var(--green)}
+.field{width:100%;padding:15px;border:2px solid var(--line);border-radius:14px;font-family:var(--font-body);font-size:15px;font-weight:600;background:var(--surface);color:var(--ink);margin-bottom:12px}
+.field:focus{outline:none;border-color:var(--brand)}
+.field::placeholder{color:var(--muted)}
 .label{font-weight:800;font-size:13px;margin-bottom:7px;display:block;color:var(--ink2)}
 
 /* ---------- chips ---------- */
-.chip{padding:13px 16px;border:2px solid var(--line);border-radius:14px;background:var(--paper);font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);transition:.07s;display:flex;align-items:center;gap:10px}
+.chip{padding:13px 16px;border:2px solid var(--line);border-radius:14px;background:var(--surface);font-weight:700;font-size:14px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);transition:.07s;display:flex;align-items:center;gap:10px}
 .chip:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
-.chip.sel{border-color:var(--green);background:var(--green-l)}
+.chip.sel{border-color:var(--brand);background:var(--brand-l)}
 
 /* ---------- upload / ingest ---------- */
-.drop{border:3px dashed var(--line2);border-radius:18px;padding:28px;text-align:center;background:var(--cream2)}
-.pdf{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--paper);border:2px solid var(--line);border-radius:12px;font-size:13px;font-weight:700}
+.drop{border:3px dashed var(--line2);border-radius:18px;padding:28px;text-align:center;background:var(--surface2)}
+.pdf{display:flex;align-items:center;gap:10px;padding:11px 13px;background:var(--surface);border:2px solid var(--line);border-radius:12px;font-size:13px;font-weight:700}
 .pdf .ic{width:30px;height:36px;background:var(--terra-l);border:1.5px solid var(--terra);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:var(--terra-d);flex:none}
 .stepline{display:flex;gap:10px;align-items:flex-start}
-.stepdot{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;background:var(--green)}
+.stepdot{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;background:var(--brand)}
 .stepdot.run{background:var(--amber);animation:pulse 1.1s infinite}
-.stepdot.wait{background:#CFC4B0}
+.stepdot.wait{background:var(--line2);color:var(--muted)}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
 
 /* ---------- confetti dots ---------- */
 .celebrate{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%;gap:16px;padding:30px;position:relative;overflow:hidden}
 .dot{position:absolute;width:10px;height:10px;border-radius:2px;animation:fall 2.4s linear infinite}
 @keyframes fall{0%{transform:translateY(-40px) rotate(0)}100%{transform:translateY(720px) rotate(540deg)}}
+
+/* ========================================================================
+   MASCOTE — CÉREBRO (sem olhos, sem orelhas). SVG próprio, giros
+   estilizados, com "acessório" contextual sobreposto que muda conforme
+   seção/unidade/atividade/exercício (data-deco). Sem rosto: a expressão
+   emocional vem da cor + do acessório, não de olhos.
+   ======================================================================== */
+.mascot{width:64px;height:64px;border-radius:50%;background:linear-gradient(160deg,var(--brand),var(--brand-d));display:flex;align-items:center;justify-content:center;flex:none;box-shadow:0 5px 0 var(--brand-d);position:relative;overflow:visible}
+.mascot svg{width:70%;height:70%}
+.mascot .deco{position:absolute;font-size:22px;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.mascot[data-deco="cap"] .deco{top:-13px;left:50%;transform:translateX(-50%) rotate(-8deg)}
+.mascot[data-deco="glasses"] .deco{top:38%;left:50%;transform:translate(-50%,-50%);font-size:26px}
+.mascot[data-deco="torch"] .deco{bottom:-6px;right:-8px;font-size:24px}
+.mascot[data-deco="star"] .deco{top:-10px;right:-6px;font-size:20px}
+.mascot[data-deco="scroll"] .deco{bottom:-8px;left:-6px;font-size:22px}
+.mascot[data-deco="bulb"] .deco{top:-14px;left:50%;transform:translateX(-50%);font-size:22px}
+.mascot[data-deco="target"] .deco{bottom:-8px;right:-6px;font-size:20px}
+.mascot[data-deco="crown"] .deco{top:-15px;left:50%;transform:translateX(-50%);font-size:22px}
+.mascot[data-deco="heart"] .deco{bottom:-6px;left:-6px;font-size:20px}
+.mascot[data-deco="check"] .deco{bottom:-6px;right:-6px;font-size:20px}
+.mascot[data-deco="sad"] .deco{top:36%;left:50%;transform:translate(-50%,-50%);font-size:22px;opacity:.85}
+.mascot.lg{width:96px;height:96px;box-shadow:0 7px 0 var(--brand-d)}
+.mascot.xl{width:120px;height:120px;box-shadow:0 8px 0 var(--brand-d)}
+.mascot.robot{background:linear-gradient(160deg,var(--blue),var(--blue-d));box-shadow:0 5px 0 var(--blue-d)}
+.mascot.terra{background:linear-gradient(160deg,var(--terra),var(--terra-d));box-shadow:0 5px 0 var(--terra-d)}
+.mascot.violet{background:linear-gradient(160deg,var(--violet),var(--violet-d));box-shadow:0 5px 0 var(--violet-d)}
+
+/* ---------- seção cards (mapa de seções, estilo capítulo de curso) ---------- */
+.secblock{position:relative;border-radius:24px;padding:22px 20px 26px;color:#fff;overflow:hidden;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.secblock .sb-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.secblock .sb-ttl{font-family:var(--font-display);font-weight:900;font-size:22px;line-height:1.1}
+.secblock .sb-range{font-size:11px;font-weight:800;background:rgba(255,255,255,.22);padding:5px 10px;border-radius:20px;white-space:nowrap}
+.secblock .sb-desc{font-size:13px;opacity:.92;margin-top:8px;line-height:1.45;max-width:78%}
+.secblock .sb-mascot{position:absolute;right:14px;bottom:-6px}
+.secblock .sb-cta{margin-top:14px;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;background:rgba(255,255,255,.16);border:none;color:#fff;padding:9px 14px;border-radius:20px;cursor:pointer}
+.secblock .sb-prog{margin-top:14px;display:flex;align-items:center;gap:10px}
+.secblock .sb-prog .rprog{flex:1;background:rgba(255,255,255,.28)}
+.secblock .sb-prog .rprog>i{background:#fff}
+.secblock .sb-lockrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;opacity:.85}
 
 .center{display:flex;flex-direction:column;align-items:center}
 .gap8{gap:8px}.gap10{gap:10px}.gap12{gap:12px}.gap14{gap:14px}.gap16{gap:16px}
@@ -237,22 +315,21 @@ h1.display{font-size:34px}
 .mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
 .tc{text-align:center}.b{font-weight:800}.small{font-size:12px}.muted{color:var(--muted)}
 .divider{height:2px;background:var(--line);margin:16px 0;border-radius:2px}
+
+.tgl{width:48px;height:28px;border-radius:20px;background:var(--line2);position:relative;cursor:pointer;flex:none;transition:.2s}
+.tgl::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tgl.on{background:var(--brand)}
+.tgl.on::after{left:23px}
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 </head>
 <body>
 <div class="desktop-aside" aria-hidden="true">
-  <div style="display:flex;align-items:center;gap:16px">
-    <div style="width:64px;height:64px;border-radius:20px;background:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 var(--green-d)"><span style="font-size:34px">🧠</span></div>
-    <div class="display" style="font-size:clamp(34px,3.4vw,46px)">Contrato<span style="color:var(--terra)">IQ</span></div>
-  </div>
-  <h1 class="display" style="font-size:clamp(40px,4.4vw,60px);line-height:1.03;letter-spacing:-.02em;margin-top:4px">Aprenda de verdade.<br>E <span style="color:var(--terra)">não esqueça.</span></h1>
+  <div class="mascot lg" data-deco="bulb"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/><path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/><path d="M40 66c3-2 7-2 10 0"/><path d="M50 20v56" stroke-dasharray="1 7"/></g></svg><span class="deco">💡</span></div>
+  <div class="display">Contrato<span style="color:var(--terra)">IQ</span></div>
   <p class="sub">Trilhas que partem do zero e constroem domínio completo — no ritmo de um jogo, com a profundidade de um mestre.</p>
-  <div class="col gap12" style="margin-top:6px">
-    <div class="feat"><span class="ic">🧩</span><div><b>Entenda o porquê</b><div class="small muted">Cada ideia nasce de uma história real</div></div></div>
-    <div class="feat"><span class="ic">🔁</span><div><b>Errou? Recomeça mais fácil</b><div class="small muted">Ninguém fica pra trás, nunca</div></div></div>
-    <div class="feat"><span class="ic">🔥</span><div><b>Pouco por dia, sem pressa</b><div class="small muted">A ofensiva te puxa de volta</div></div></div>
-  </div>
+  <div class="feat"><span class="ic">🧩</span><div><b>Entenda o porquê</b><div class="small muted">Cada ideia nasce de uma história real</div></div></div>
+  <div class="feat"><span class="ic">🔁</span><div><b>Errou? Recomeça mais fácil</b><div class="small muted">Ninguém fica pra trás, nunca</div></div></div>
+  <div class="feat"><span class="ic">🔥</span><div><b>Pouco por dia, sem pressa</b><div class="small muted">A ofensiva te puxa de volta</div></div></div>
 </div>
 <div class="phone">
 
@@ -260,10 +337,11 @@ h1.display{font-size:34px}
   <section class="screen active" id="s-landing">
     <div class="scroll">
       <div class="pad" style="min-height:100%;display:flex;flex-direction:column">
-        <div class="center mt16">
-          <div style="width:84px;height:84px;border-radius:24px;background:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 7px 0 var(--green-d)">
-            <span style="font-size:44px">🧠</span>
-          </div>
+        <div style="display:flex;justify-content:flex-end">
+          <div class="themetoggle" onclick="toggleTheme()" id="theme-btn-landing" title="Alternar tema">🌙</div>
+        </div>
+        <div class="center mt8">
+          <div class="mascot xl" data-deco="bulb"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/><path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/><path d="M40 66c3-2 7-2 10 0"/><path d="M50 20v56" stroke-dasharray="1 7"/></g></svg><span class="deco">💡</span></div>
           <div class="display mt16 tc" style="font-size:30px">Contrato<span style="color:var(--terra)">IQ</span></div>
           <div class="small b mt8" style="color:var(--muted);letter-spacing:.1em">DOMINE QUALQUER ASSUNTO</div>
         </div>
@@ -315,7 +393,9 @@ h1.display{font-size:34px}
   <section class="screen" id="s-onb2">
     <div class="topbar"><div class="back" onclick="go('s-onb1')">‹</div><div class="topttl">Calibragem</div><div class="small b muted">2/3</div></div>
     <div class="scroll pad">
-      <div class="center"><div class="mascot" style="width:72px;height:72px;font-size:38px">🧠</div></div>
+      <div class="center">
+        <div class="mascot" data-deco="target" id="onb2-mascot"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/><path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/><path d="M40 66c3-2 7-2 10 0"/><path d="M50 20v56" stroke-dasharray="1 7"/></g></svg><span class="deco">🎯</span></div>
+      </div>
       <div class="bubble mt16" style="border-top-left-radius:18px">Antes de montar sua trilha de <b id="cal-theme">Língua Portuguesa</b>, me conta: <b>você já viu isso antes?</b><br><span class="small muted">Isso só decide por onde você entra. Você nunca pula o que ainda não domina.</span></div>
       <div class="col gap12 mt20">
         <div class="chip" onclick="calib(this)"><span style="font-size:22px">🌱</span><div><div class="b">Nunca estudei</div><div class="small muted">Quero do começo de tudo</div></div></div>
@@ -343,7 +423,7 @@ h1.display{font-size:34px}
       </div>
       <div id="sond-fb"></div>
     </div>
-    <div class="pad" id="sond-cta" style="display:none;border-top:2px solid var(--line);background:var(--paper)">
+    <div class="pad" id="sond-cta" style="display:none;border-top:2px solid var(--line);background:var(--surface)">
       <button class="btn" onclick="go('s-onb-done')">VER MINHA TRILHA</button>
     </div>
   </section>
@@ -352,7 +432,7 @@ h1.display{font-size:34px}
   <section class="screen" id="s-onb-done">
     <div class="celebrate">
       <div id="conf1"></div>
-      <div class="mascot" style="width:90px;height:90px;font-size:48px;z-index:2">🧠</div>
+      <div class="mascot xl" data-deco="crown" style="z-index:2"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/><path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/><path d="M40 66c3-2 7-2 10 0"/><path d="M50 20v56" stroke-dasharray="1 7"/></g></svg><span class="deco">👑</span></div>
       <h1 class="display tc" style="font-size:28px;z-index:2">Sua trilha está pronta!</h1>
       <p class="sub tc" style="z-index:2">Encontrei seu ponto de partida em <b id="done-theme">Língua Portuguesa</b>. São <b>8 seções</b> até o domínio completo.</p>
       <div class="card mt8" style="width:100%;z-index:2">
@@ -386,7 +466,7 @@ h1.display{font-size:34px}
   <section class="screen" id="s-login">
     <div class="topbar"><div class="back" onclick="go('s-landing')">‹</div><div class="topttl">Entrar</div></div>
     <div class="scroll pad">
-      <div class="center mt12 mb20"><div style="width:64px;height:64px;border-radius:20px;background:var(--green);display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 var(--green-d)"><span style="font-size:34px">🧠</span></div></div>
+      <div class="center mt12 mb20"><div class="mascot" data-deco="heart"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/><path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/><path d="M40 66c3-2 7-2 10 0"/><path d="M50 20v56" stroke-dasharray="1 7"/></g></svg><span class="deco">❤️</span></div></div>
       <h1 class="display tc" style="font-size:26px">Bem-vindo de volta</h1>
       <p class="sub tc mt8 mb20">Sua trilha esperou por você.</p>
       <button class="btn mb16" onclick="entrarComGoogle()"><span>🇬</span> Entrar com Google</button>
@@ -408,12 +488,13 @@ h1.display{font-size:34px}
       <div class="stat gem">💎 <span data-st="gems">0</span></div>
       <div class="stat heart">❤️ <span data-st="hearts">5</span></div>
       <div style="flex:1"></div>
+      <div class="themetoggle" onclick="toggleTheme()" id="theme-btn-home" title="Alternar tema" style="margin-right:6px">🌙</div>
       <div onclick="go('s-profile')" style="width:40px;height:40px;border-radius:50%;background:var(--terra);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;box-shadow:0 4px 0 var(--terra-d)">🦊</div>
     </div>
     <div class="scroll">
       <div class="pad" style="padding-bottom:8px">
         <div class="eyebrow">CONTINUE DE ONDE PAROU</div>
-        <div class="card mt12" style="background:linear-gradient(135deg,var(--green),var(--green-d));border:none;color:#fff;box-shadow:0 5px 0 var(--green-d)">
+        <div class="card mt12" style="background:linear-gradient(135deg,var(--brand),var(--brand-d));border:none;color:#fff;box-shadow:0 5px 0 var(--brand-d)">
           <div class="tag" style="background:rgba(255,255,255,.2);color:#fff">SEÇÃO 1 · UNIDADE 2</div>
           <div class="serif mt12" style="font-size:21px;font-weight:700;line-height:1.2">Por que as palavras<br>têm classes?</div>
           <div style="display:flex;align-items:center;gap:10px;margin-top:14px">
@@ -437,12 +518,12 @@ h1.display{font-size:34px}
         </div>
 
         <div class="eyebrow mt20 mb12">REVISÃO DE HOJE</div>
-        <div class="row" onclick="go('s-review')"><div class="ricon" style="background:#FBEFD2">🔁</div><div class="rmain"><div class="rttl">3 conceitos esmaecendo</div><div class="rsub">Revise para não esquecer · +30 💎</div></div><div style="font-size:20px;color:var(--muted)">›</div></div>
+        <div class="row" onclick="go('s-review')"><div class="ricon" style="background:var(--amber-l,#F3E1C2)">🔁</div><div class="rmain"><div class="rttl">3 conceitos esmaecendo</div><div class="rsub">Revise para não esquecer · +30 💎</div></div><div style="font-size:20px;color:var(--muted)">›</div></div>
 
         <div class="eyebrow mt20 mb12">SEUS TEMAS</div>
         <div class="col gap12">
-          <div class="row" onclick="go('s-sections')"><div class="ricon" style="background:#F7E5DB">📖</div><div class="rmain"><div class="rttl">Língua Portuguesa</div><div class="rsub">Seção 1 de 8 · 12% dominado</div><div class="rprog"><i style="width:12%"></i></div></div></div>
-          <div class="row" onclick="go('s-create')"><div class="ricon" style="background:var(--green-l)">➕</div><div class="rmain"><div class="rttl">Criar novo tema</div><div class="rsub">Suba seus PDFs e monte uma trilha</div></div><div style="font-size:20px;color:var(--muted)">›</div></div>
+          <div class="row" onclick="go('s-sections')"><div class="ricon" style="background:var(--terra-l)">📖</div><div class="rmain"><div class="rttl">Língua Portuguesa</div><div class="rsub">Seção 1 de 8 · 12% dominado</div><div class="rprog"><i style="width:12%"></i></div></div></div>
+          <div class="row" onclick="go('s-create')"><div class="ricon" style="background:var(--brand-l)">➕</div><div class="rmain"><div class="rttl">Criar novo tema</div><div class="rsub">Suba seus PDFs e monte uma trilha</div></div><div style="font-size:20px;color:var(--muted)">›</div></div>
         </div>
       </div>
     </div>
@@ -493,7 +574,7 @@ h1.display{font-size:34px}
       <div class="stat heart" style="padding:6px 10px">❤️ <span id="hearts" data-st="hearts">5</span></div>
     </div>
     <div class="scroll pad" id="lesson-body"><!-- injected --></div>
-    <div class="pad" id="lesson-foot" style="border-top:2px solid var(--line);background:var(--paper)"><!-- injected --></div>
+    <div class="pad" id="lesson-foot" style="border-top:2px solid var(--line);background:var(--surface)"><!-- injected --></div>
     <!-- glossário -->
     <div class="gloss" id="gloss">
       <span class="x" onclick="document.getElementById('gloss').classList.remove('show')">✕</span>
@@ -523,15 +604,15 @@ h1.display{font-size:34px}
   <section class="screen" id="s-review">
     <div class="topbar"><div class="back" onclick="go('s-home')">‹</div><div class="topttl">Revisão de hoje</div></div>
     <div class="scroll pad">
-      <div class="center"><div class="mascot">🧠</div></div>
+      <div class="center"><div class="mascot" data-deco="sad"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/><path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/><path d="M40 66c3-2 7-2 10 0"/><path d="M50 20v56" stroke-dasharray="1 7"/></g></svg><span class="deco">💧</span></div></div>
       <div class="bubble mt16">Estes 3 conceitos estão começando a <b>esmaecer</b> na sua memória. Uma revisão rápida agora fixa cada um por muito mais tempo.</div>
       <div class="col gap12 mt20">
-        <div class="row flat" style="cursor:default;box-shadow:none"><div class="ricon" style="background:#FBEFD2">📖</div><div class="rmain"><div class="rttl">Dígrafo</div><div class="rsub">Visto há 5 dias · retenção 62%</div><div class="rprog"><i style="width:62%;background:var(--amber)"></i></div></div></div>
-        <div class="row flat" style="cursor:default;box-shadow:none"><div class="ricon" style="background:#FBEFD2">📖</div><div class="rmain"><div class="rttl">Encontro consonantal</div><div class="rsub">Visto há 6 dias · retenção 58%</div><div class="rprog"><i style="width:58%;background:var(--amber)"></i></div></div></div>
-        <div class="row flat" style="cursor:default;box-shadow:none"><div class="ricon" style="background:#FBEFD2">📖</div><div class="rmain"><div class="rttl">Tonicidade</div><div class="rsub">Visto há 7 dias · retenção 49%</div><div class="rprog"><i style="width:49%;background:var(--terra)"></i></div></div></div>
+        <div class="row flat" style="cursor:default;box-shadow:none"><div class="ricon" style="background:var(--amber-l,#F3E1C2)">📖</div><div class="rmain"><div class="rttl">Dígrafo</div><div class="rsub">Visto há 5 dias · retenção 62%</div><div class="rprog"><i style="width:62%;background:var(--amber)"></i></div></div></div>
+        <div class="row flat" style="cursor:default;box-shadow:none"><div class="ricon" style="background:var(--amber-l,#F3E1C2)">📖</div><div class="rmain"><div class="rttl">Encontro consonantal</div><div class="rsub">Visto há 6 dias · retenção 58%</div><div class="rprog"><i style="width:58%;background:var(--amber)"></i></div></div></div>
+        <div class="row flat" style="cursor:default;box-shadow:none"><div class="ricon" style="background:var(--amber-l,#F3E1C2)">📖</div><div class="rmain"><div class="rttl">Tonicidade</div><div class="rsub">Visto há 7 dias · retenção 49%</div><div class="rprog"><i style="width:49%;background:var(--terra)"></i></div></div></div>
       </div>
     </div>
-    <div class="pad" style="border-top:2px solid var(--line);background:var(--paper)"><button class="btn amber" onclick="go('s-lesson')">REVISAR AGORA · +30 💎</button></div>
+    <div class="pad" style="border-top:2px solid var(--line);background:var(--surface)"><button class="btn amber" onclick="go('s-lesson')">REVISAR AGORA · +30 💎</button></div>
   </section>
 
   <!-- ============ 15. PERFIL / DOMÍNIO ============ -->
@@ -540,7 +621,7 @@ h1.display{font-size:34px}
       <div class="pad" style="background:linear-gradient(160deg,var(--terra),var(--terra-d));color:#fff">
         <div style="display:flex;justify-content:flex-end"><div onclick="go('s-settings')" style="cursor:pointer;font-size:22px">⚙️</div></div>
         <div class="center">
-          <div style="width:88px;height:88px;border-radius:50%;background:var(--cream);display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 6px 0 rgba(0,0,0,.2)">🦊</div>
+          <div style="width:88px;height:88px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:46px;box-shadow:0 6px 0 rgba(0,0,0,.2)">🦊</div>
           <div class="display mt12" style="font-size:24px;color:#fff" id="perfil-nome">Você</div>
           <div class="small b" style="opacity:.85">Aprendiz · entrou em junho</div>
         </div>
@@ -555,11 +636,11 @@ h1.display{font-size:34px}
         <div class="card mb16">
           <div style="display:flex;gap:18px;align-items:center">
             <div class="ring">
-              <svg width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--cream)" stroke-width="14"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--green)" stroke-width="14" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="276"/></svg>
+              <svg width="120" height="120"><circle cx="60" cy="60" r="50" fill="none" stroke="var(--bg)" stroke-width="14"/><circle cx="60" cy="60" r="50" fill="none" stroke="var(--brand)" stroke-width="14" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="276"/></svg>
               <div class="ringc"><div class="display" style="font-size:26px">12%</div><div class="small muted b">dominado</div></div>
             </div>
             <div style="flex:1">
-              <div class="small b mb8" style="color:var(--green-d)">● 18 conceitos firmes</div>
+              <div class="small b mb8" style="color:var(--brand-d)">● 18 conceitos firmes</div>
               <div class="small b mb8" style="color:var(--amber-d)">● 6 esmaecendo</div>
               <div class="small b" style="color:var(--muted)">● 122 a descobrir</div>
             </div>
@@ -568,7 +649,7 @@ h1.display{font-size:34px}
         <div class="eyebrow mb12">SUAS LACUNAS (PRIORIDADE)</div>
         <div class="col gap10">
           <div class="row flat" style="box-shadow:none;cursor:default"><div class="ricon" style="background:var(--terra-l)">⚠️</div><div class="rmain"><div class="rttl">Tonicidade</div><div class="rsub">Trava 9 conceitos à frente</div></div><button class="btn sm terra" style="width:auto;box-shadow:0 4px 0 var(--terra-d)" onclick="go('s-lesson')">Treinar</button></div>
-          <div class="row flat" style="box-shadow:none;cursor:default"><div class="ricon" style="background:#FBEFD2">⚠️</div><div class="rmain"><div class="rttl">Encontro consonantal</div><div class="rsub">Trava 4 conceitos à frente</div></div><button class="btn sm amber" style="width:auto;box-shadow:0 4px 0 var(--amber-d)" onclick="go('s-lesson')">Treinar</button></div>
+          <div class="row flat" style="box-shadow:none;cursor:default"><div class="ricon" style="background:var(--amber-l,#F3E1C2)">⚠️</div><div class="rmain"><div class="rttl">Encontro consonantal</div><div class="rsub">Trava 4 conceitos à frente</div></div><button class="btn sm amber" style="width:auto;box-shadow:0 4px 0 var(--amber-d)" onclick="go('s-lesson')">Treinar</button></div>
         </div>
       </div>
     </div>
@@ -589,12 +670,12 @@ h1.display{font-size:34px}
         <div class="b mt8">Faltam 4 dias · top 7 sobem para o Ouro</div>
       </div>
       <div class="col gap10">
-        <div class="row flat" style="box-shadow:none;cursor:default;border-color:var(--gold);background:#FFFBF0"><div class="b muted" style="width:24px">1</div><div class="ricon" style="background:#FBEFD2;width:38px;height:38px;font-size:18px">🦁</div><div class="rmain"><div class="rttl">Marina</div></div><div class="b" style="color:var(--amber-d)">1240💎</div></div>
-        <div class="row flat" style="box-shadow:none;cursor:default"><div class="b muted" style="width:24px">2</div><div class="ricon" style="background:var(--green-l);width:38px;height:38px;font-size:18px">🐢</div><div class="rmain"><div class="rttl">Pedro</div></div><div class="b">980💎</div></div>
-        <div class="row flat" style="box-shadow:none;cursor:default"><div class="b muted" style="width:24px">3</div><div class="ricon" style="background:#DCEAF2;width:38px;height:38px;font-size:18px">🐬</div><div class="rmain"><div class="rttl">Ana</div></div><div class="b">760💎</div></div>
+        <div class="row flat" style="box-shadow:none;cursor:default;border-color:var(--gold);background:color-mix(in srgb, var(--gold) 12%, var(--surface))"><div class="b muted" style="width:24px">1</div><div class="ricon" style="background:var(--amber-l,#F3E1C2);width:38px;height:38px;font-size:18px">🦁</div><div class="rmain"><div class="rttl">Marina</div></div><div class="b" style="color:var(--amber-d)">1240💎</div></div>
+        <div class="row flat" style="box-shadow:none;cursor:default"><div class="b muted" style="width:24px">2</div><div class="ricon" style="background:var(--brand-l);width:38px;height:38px;font-size:18px">🐢</div><div class="rmain"><div class="rttl">Pedro</div></div><div class="b">980💎</div></div>
+        <div class="row flat" style="box-shadow:none;cursor:default"><div class="b muted" style="width:24px">3</div><div class="ricon" style="background:var(--blue-l);width:38px;height:38px;font-size:18px">🐬</div><div class="rmain"><div class="rttl">Ana</div></div><div class="b">760💎</div></div>
         <div class="divider" style="margin:8px 0"></div>
         <div class="row" style="border-color:var(--terra);background:var(--terra-l);cursor:default"><div class="b" style="width:24px;color:var(--terra-d)">8</div><div class="ricon" style="background:var(--terra);width:38px;height:38px;font-size:18px">🦊</div><div class="rmain"><div class="rttl">Você</div><div class="rsub">100💎 para o top 7</div></div><div class="b" style="color:var(--terra-d)">340💎</div></div>
-        <div class="row flat" style="box-shadow:none;cursor:default"><div class="b muted" style="width:24px">9</div><div class="ricon" style="background:#EFE6D2;width:38px;height:38px;font-size:18px">🐢</div><div class="rmain"><div class="rttl">Carla</div></div><div class="b">300💎</div></div>
+        <div class="row flat" style="box-shadow:none;cursor:default"><div class="b muted" style="width:24px">9</div><div class="ricon" style="background:var(--surface2);width:38px;height:38px;font-size:18px">🐢</div><div class="rmain"><div class="rttl">Carla</div></div><div class="b">300💎</div></div>
       </div>
       <button class="btn mt20" onclick="go('s-home')">GANHAR GEMAS AGORA</button>
     </div>
@@ -636,7 +717,7 @@ h1.display{font-size:34px}
     <div class="topbar"><div class="back" onclick="go('s-create')">‹</div><div class="topttl">Montando a trilha…</div></div>
     <div class="scroll pad">
       <div class="center mt8 mb20">
-        <div class="mascot" style="width:80px;height:80px;font-size:42px;animation:pulse 1.4s infinite">🤖</div>
+        <div class="mascot robot lg" data-deco="bulb" style="animation:pulse 1.4s infinite"><svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/><path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/><g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none"><path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/><path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/><path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/><path d="M40 66c3-2 7-2 10 0"/><path d="M50 20v56" stroke-dasharray="1 7"/></g></svg><span class="deco">💡</span></div>
         <div class="b mt12">Vertex AI · Gemini lendo seu material</div>
         <div class="small muted">2 livros · 800 páginas</div>
       </div>
@@ -647,8 +728,8 @@ h1.display{font-size:34px}
         <div class="stepline"><div class="stepdot wait" id="ist4">4</div><div style="flex:1"><div class="b">Dividindo nas 8 seções</div><div class="small muted">Do zero ao domínio completo</div></div></div>
         <div class="stepline"><div class="stepdot wait" id="ist5">5</div><div style="flex:1"><div class="b">Gerando lições e exercícios</div><div class="small muted">Explicações e questões originais</div></div></div>
       </div>
-      <div class="card mt24" style="background:var(--green-l);border-color:var(--green)">
-        <div class="small b" style="color:var(--green-d)">💡 A IA trabalha aqui só uma vez. A trilha gerada fica pronta para sempre — e os alunos aprendem sem disparar nenhum custo de IA.</div>
+      <div class="card mt24" style="background:var(--brand-l);border-color:var(--brand)">
+        <div class="small b" style="color:var(--brand-d)">💡 A IA trabalha aqui só uma vez. A trilha gerada fica pronta para sempre — e os alunos aprendem sem disparar nenhum custo de IA.</div>
       </div>
       <button class="btn mt20" id="ingest-cta" style="display:none" onclick="go('s-create-done')">VER TRILHA PRONTA</button>
     </div>
@@ -677,6 +758,10 @@ h1.display{font-size:34px}
   <section class="screen" id="s-settings">
     <div class="topbar"><div class="back" onclick="go('s-profile')">‹</div><div class="topttl">Configurações</div></div>
     <div class="scroll pad">
+      <div class="eyebrow mb12">APARÊNCIA</div>
+      <div class="col gap10 mb20">
+        <div class="card flat" style="display:flex;align-items:center;gap:12px"><span style="font-size:22px" id="theme-icon-settings">🌙</span><div style="flex:1"><div class="b">Tema escuro</div><div class="small muted" id="theme-desc-settings">Reduz brilho para leitura à noite</div></div><div class="tgl" id="theme-tgl-settings" onclick="toggleTheme()"></div></div>
+      </div>
       <div class="eyebrow mb12">ACESSIBILIDADE</div>
       <div class="col gap10 mb20">
         <div class="card flat" style="display:flex;align-items:center;gap:12px"><span style="font-size:22px">🔠</span><div style="flex:1"><div class="b">Texto maior</div><div class="small muted">Para leitura confortável</div></div><div class="tgl" onclick="tgl(this)"></div></div>
@@ -686,9 +771,9 @@ h1.display{font-size:34px}
       </div>
       <div class="eyebrow mb12">CONTA</div>
       <div class="col gap10 mb20">
-        <div class="row flat" style="box-shadow:none" onclick="alert('Editar perfil')"><div class="ricon" style="background:var(--cream2);width:38px;height:38px;font-size:18px">👤</div><div class="rmain"><div class="rttl">Editar perfil</div></div><div style="color:var(--muted)">›</div></div>
-        <div class="row flat" style="box-shadow:none" onclick="alert('Tira-dúvidas com IA — recurso opcional')"><div class="ricon" style="background:var(--green-l);width:38px;height:38px;font-size:18px">💬</div><div class="rmain"><div class="rttl">Tira-dúvidas com IA</div><div class="rsub">Recurso opcional</div></div><div style="color:var(--muted)">›</div></div>
-        <div class="row flat" style="box-shadow:none" onclick="alert('Notificações')"><div class="ricon" style="background:var(--cream2);width:38px;height:38px;font-size:18px">🔔</div><div class="rmain"><div class="rttl">Lembretes diários</div></div><div style="color:var(--muted)">›</div></div>
+        <div class="row flat" style="box-shadow:none" onclick="alert('Editar perfil')"><div class="ricon" style="background:var(--surface2);width:38px;height:38px;font-size:18px">👤</div><div class="rmain"><div class="rttl">Editar perfil</div></div><div style="color:var(--muted)">›</div></div>
+        <div class="row flat" style="box-shadow:none" onclick="alert('Tira-dúvidas com IA — recurso opcional')"><div class="ricon" style="background:var(--brand-l);width:38px;height:38px;font-size:18px">💬</div><div class="rmain"><div class="rttl">Tira-dúvidas com IA</div><div class="rsub">Recurso opcional</div></div><div style="color:var(--muted)">›</div></div>
+        <div class="row flat" style="box-shadow:none" onclick="alert('Notificações')"><div class="ricon" style="background:var(--surface2);width:38px;height:38px;font-size:18px">🔔</div><div class="rmain"><div class="rttl">Lembretes diários</div></div><div style="color:var(--muted)">›</div></div>
       </div>
       <button class="btn ghost" onclick="saindo()">SAIR DA CONTA</button>
       <p class="tc small muted mt16">ContratoIQ · v1.0</p>
@@ -697,14 +782,64 @@ h1.display{font-size:34px}
 
 </div>
 
-<style>
-.tgl{width:48px;height:28px;border-radius:20px;background:var(--line2);position:relative;cursor:pointer;flex:none;transition:.2s}
-.tgl::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.tgl.on{background:var(--green)}
-.tgl.on::after{left:23px}
-</style>
-
 <script>
+// ---------- TEMA (claro/escuro) ----------
+// Persistido em localStorage; aplica no <html> via [data-theme]. Detecta
+// preferência do sistema apenas na primeira visita (sem valor salvo).
+function aplicarTema(t){
+  document.documentElement.setAttribute('data-theme',t);
+  try{ localStorage.setItem('contratoiq_theme',t); }catch(e){}
+  var escuro = t==='dark';
+  var icon = escuro?'☀️':'🌙';
+  ['theme-btn-landing','theme-btn-home'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.textContent=icon;
+  });
+  var ti=document.getElementById('theme-icon-settings'); if(ti) ti.textContent=escuro?'☀️':'🌙';
+  var td=document.getElementById('theme-desc-settings'); if(td) td.textContent=escuro?'Ativado — mais confortável à noite':'Reduz brilho para leitura à noite';
+  var tt=document.getElementById('theme-tgl-settings'); if(tt) tt.classList.toggle('on',escuro);
+}
+function toggleTheme(){
+  var atual=document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light';
+  aplicarTema(atual==='dark'?'light':'dark');
+}
+(function initTema(){
+  var salvo=null;
+  try{ salvo=localStorage.getItem('contratoiq_theme'); }catch(e){}
+  if(!salvo){ salvo=(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'; }
+  aplicarTema(salvo);
+})();
+
+// ---------- MASCOTE: cérebro (sem olhos, sem orelhas) ----------
+// Markup SVG reutilizado em toda a UI. Giros estilizados via paths, sem
+// rosto — a "personalidade" vem da cor do miolo (.mascot) + do acessório
+// contextual (.deco), nunca de olhos/orelhas, por pedido explícito.
+var BRAIN_SVG='<svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">'
+  +'<path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h26c9 0 16-7 16-16 0-4-1-7-3-10 3-2 5-6 5-10 0-7-5-13-12-14-3-7-10-12-19-12z" fill="currentColor" opacity=".97"/>'
+  +'<path d="M50 14c-9 0-16 5-19 12-7 1-12 7-12 14 0 4 2 8 5 10-2 3-3 6-3 10 0 9 7 16 16 16h13V14z" fill="#fff" opacity=".14"/>'
+  +'<g stroke="rgba(0,0,0,.3)" stroke-width="2.8" stroke-linecap="round" fill="none">'
+  +'<path d="M38 30c3-4 8-6 12-5"/><path d="M56 25c4-1 9 1 11 5"/>'
+  +'<path d="M27 42c2-3 6-4 9-3"/><path d="M67 40c3-1 7 0 9 3"/>'
+  +'<path d="M32 55c3-3 8-3 11 0"/><path d="M60 54c3-2 8-2 11 1"/>'
+  +'<path d="M40 66c3-2 7-2 10 0"/>'
+  +'<path d="M50 20v56" stroke-dasharray="1 7"/>'
+  +'</g></svg>';
+
+function brainHTML(size,deco,colorClass){
+  var cls='mascot'+(colorClass?(' '+colorClass):'')+(size?(' '+size):'');
+  var d=deco?(' data-deco="'+deco+'"'):'';
+  var decoSpan=deco?('<span class="deco">'+DECO_EMOJI[deco]+'</span>'):'';
+  return '<div class="'+cls+'"'+d+'>'+BRAIN_SVG+decoSpan+'</div>';
+}
+var DECO_EMOJI={
+  cap:'🎓', glasses:'🕶️', torch:'🔥', star:'⭐', scroll:'📜',
+  bulb:'💡', target:'🎯', crown:'👑', heart:'❤️', check:'✅', sad:'💧'
+};
+// Decoração por família de seção (1..5 cíclico) — cada bloco do esqueleto
+// ganha um acessório temático coerente com sua função pedagógica.
+var SEC_DECO=['cap','scroll','torch','target','crown'];
+var SEC_COLORCLASS=['','violet','terra','robot',''];
+function decoParaSecao(idx){ return SEC_DECO[idx%SEC_DECO.length]; }
+function colorClassParaSecao(idx){ return SEC_COLORCLASS[idx%SEC_COLORCLASS.length]; }
 // ---------- router ----------
 async function go(id){
   if(id==='s-sections' && !TEMA_ATUAL){
@@ -761,7 +896,7 @@ async function abrirConceito(conceito_id,nome){
 async function startLesson(){
   queue=[]; pos=0;
   document.getElementById('hearts').textContent=ALUNO?ALUNO.hearts:5;
-  document.getElementById('lesson-body').innerHTML='<div class="tc" style="padding:40px"><div class="mascot" style="margin:0 auto">🧠</div><div class="small muted mt12">Preparando a lição…</div></div>';
+  document.getElementById('lesson-body').innerHTML='<div class="tc" style="padding:40px"><div style="display:inline-block">'+brainHTML('lg',null,'')+'</div><div class="small muted mt12">Preparando a lição…</div></div>';
   document.getElementById('lesson-foot').innerHTML='';
   try{
     var d=await alunoApi('alunoGetLicao',{conceito_id:LICAO_CONCEITO_ID});
@@ -802,7 +937,8 @@ function renderStep(){
   if(pct!=null) document.getElementById('less-prog').style.width=Math.max(0,pct)+'%';
   var body=document.getElementById('lesson-body'), foot=document.getElementById('lesson-foot');
   if(s.tipo==='teach'){
-    body.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start" class="mt8"><div class="mascot">🧠</div><div class="bubble" style="flex:1">'+s.txt+'</div></div>';
+    var famAtual=(SECAO_ATUAL_IDX!=null?(SECAO_ATUAL_IDX%5)+1:1);
+    body.innerHTML='<div style="display:flex;gap:12px;align-items:flex-start" class="mt8">'+brainHTML(null,decoParaSecao(famAtual-1),'')+'<div class="bubble" style="flex:1">'+s.txt+'</div></div>';
     foot.innerHTML='<button class="btn" onclick="nextStep()">CONTINUAR</button>';
   } else if(s.tipo==='q'){
     var p=s.cadeia[Math.min(s.nivel,s.cadeia.length-1)];
@@ -1026,7 +1162,8 @@ async function carregarTemasHome(){
   }catch(e){}
 }
 
-// ---------- TRILHA (mapa de seções + lista de conceitos) ----------
+// ---------- TRILHA (mapa de seções — cards de capítulo coloridos, cada
+// família de cor cíclica (5), mascote-cérebro decorado por seção) ----------
 async function carregarTrilha(){
   document.getElementById('sec-tema-nome').textContent=TEMA_ATUAL?TEMA_ATUAL.nome:'Trilha';
   document.getElementById('path-secoes').innerHTML='<div class="small muted tc" style="padding:30px">Carregando sua trilha…</div>';
@@ -1035,16 +1172,42 @@ async function carregarTrilha(){
     TRILHA_ATUAL=d;
     document.getElementById('sec-crumb').textContent=d.secoes.length+' seções até o domínio';
     var host=document.getElementById('path-secoes'); host.innerHTML='';
+    host.className='col gap16';
     if(!d.secoes.length){ host.innerHTML='<div class="small muted tc" style="padding:30px">Esta trilha ainda não tem seções.</div>'; return; }
     d.secoes.forEach(function(s,i){
       var qtdPronta=(s.itens||[]).filter(function(it){return it.jogavel;}).length;
-      var bubClass=i===0?'active':(qtdPronta>0?'':'lock');
-      var icon=qtdPronta>0?'📖':'🔒';
-      var node=document.createElement('div'); node.className='node';
-      node.innerHTML=(i===0?'<div class="startflag">COMECE AQUI</div>':'')+'<div class="bub '+bubClass+'">'+icon+'</div><div class="nlabel">'+s.n+' · '+esc(s.titulo)+'</div>';
-      if(qtdPronta>0) node.onclick=function(){ abrirSecao(i); };
-      host.appendChild(node);
-      if(i<d.secoes.length-1){ var c=document.createElement('div'); c.className='connect'; host.appendChild(c); }
+      var totalItens=(s.itens||[]).length;
+      var concluidosSec=(s.itens||[]).filter(function(it){return it.jogavel && it.dominio>=80;}).length;
+      var bloqueada = qtdPronta===0;
+      var fam=(i%5)+1;
+      var block=document.createElement('div');
+      block.className='secblock'; block.style.position='relative';
+      block.style.background='linear-gradient(150deg,var(--sec'+fam+'),var(--sec'+fam+'-d))';
+      block.style.opacity=bloqueada?'.55':'1';
+      var pct=totalItens?Math.round(100*concluidosSec/totalItens):0;
+      var h='<div class="sb-top"><div><div class="small b" style="opacity:.85;letter-spacing:.06em">SEÇÃO '+s.n+'</div><div class="sb-ttl">'+esc(s.titulo)+'</div></div><div class="sb-range">'+(bloqueada?'🔒 bloqueada':(concluidosSec+'/'+totalItens))+'</div></div>';
+      if(s.objetivo) h+='<div class="sb-desc">'+esc(s.objetivo)+'</div>';
+      if(bloqueada){
+        h+='<div class="sb-lockrow mt16">🔒 Domine a seção anterior para destravar</div>';
+      } else {
+        h+='<div class="sb-prog"><div class="rprog"><i style="width:'+pct+'%"></i></div><div class="small b">'+pct+'%</div></div>';
+        h+='<button class="sb-cta">'+(pct>0?'CONTINUAR SEÇÃO →':'COMEÇAR SEÇÃO →')+'</button>';
+      }
+      block.innerHTML=h;
+      var mascotWrap=document.createElement('div');
+      mascotWrap.className='sb-mascot';
+      mascotWrap.innerHTML=brainHTML('lg',decoParaSecao(i),'');
+      var mEl=mascotWrap.querySelector('.mascot');
+      mEl.style.background='rgba(255,255,255,.22)'; mEl.style.boxShadow='0 5px 0 rgba(0,0,0,.18)'; mEl.style.color='#fff';
+      block.appendChild(mascotWrap);
+      if(!bloqueada) block.onclick=function(){ abrirSecao(i); };
+      if(i===0 && !bloqueada){
+        var flag=document.createElement('div'); flag.className='startflag';
+        flag.style.top='-12px'; flag.style.left='18px'; flag.style.right='auto';
+        flag.textContent='COMECE AQUI';
+        block.appendChild(flag);
+      }
+      host.appendChild(block);
     });
   }catch(e){ document.getElementById('path-secoes').innerHTML='<div class="warn">'+esc(e.message)+'</div>'; }
 }
@@ -1064,7 +1227,7 @@ function abrirSecao(i){
     var row=document.createElement('div');
     row.className='row'+(prontos?'':' lock');
     var icon=concluidos===u.itens.length&&u.itens.length?'🏅':(prontos?'▶':'🔒');
-    row.innerHTML='<div class="ricon" style="background:'+(concluidos===u.itens.length&&u.itens.length?'var(--gold)':'var(--green-l)')+'">'+icon+'</div><div class="rmain"><div class="rttl">Unidade '+u.u+'</div><div class="rsub">'+u.itens.length+' conceitos · '+concluidos+' concluídos</div><div class="rprog"><i style="width:'+Math.round(100*concluidos/Math.max(1,u.itens.length))+'%"></i></div></div>';
+    row.innerHTML='<div class="ricon" style="background:'+(concluidos===u.itens.length&&u.itens.length?'var(--gold)':'var(--brand-l)')+'">'+icon+'</div><div class="rmain"><div class="rttl">Unidade '+u.u+'</div><div class="rsub">'+u.itens.length+' conceitos · '+concluidos+' concluídos</div><div class="rprog"><i style="width:'+Math.round(100*concluidos/Math.max(1,u.itens.length))+'%"></i></div></div>';
     if(prontos) row.onclick=function(){ abrirUnidade(ui); };
     host.appendChild(row);
   });
@@ -1077,13 +1240,17 @@ function abrirUnidade(ui){
   document.getElementById('less-unid-titulo').textContent='Unidade '+u.u;
   document.getElementById('less-crumb').textContent=(TEMA_ATUAL?TEMA_ATUAL.nome:'')+' › Seção '+s.n+' › Unidade '+u.u;
   var host=document.getElementById('path-licoes'); host.innerHTML='';
+  var fam=(SECAO_ATUAL_IDX%5)+1;
   u.itens.forEach(function(it,idx){
     var pronto=it.jogavel;
     var dominado=pronto&&it.dominio>=80;
     var bubClass=dominado?'done':(pronto?(idx===0||u.itens[idx-1].dominio>=40?'active':''):'lock');
     var icon=dominado?'✓':(pronto?'📘':'🔒');
-    var node=document.createElement('div'); node.className='node';
-    node.innerHTML='<div class="bub '+bubClass+'">'+icon+'</div><div class="nlabel">'+esc(it.nome)+'</div>';
+    var node=document.createElement('div');
+    var off = idx%3===1?' off-r':(idx%3===2?' off-l':'');
+    node.className='node'+off;
+    var bubStyle = (bubClass===''||bubClass===undefined) ? (' style="background:var(--sec'+fam+');box-shadow:0 7px 0 var(--sec'+fam+'-d), inset 0 -4px 8px rgba(0,0,0,.12)"') : '';
+    node.innerHTML='<div class="bub '+bubClass+'"'+bubStyle+'>'+icon+'</div><div class="nlabel">'+esc(it.nome)+'</div>';
     if(pronto) node.onclick=function(){ abrirConceito(it.conceito_id,it.nome); };
     host.appendChild(node);
     if(idx<u.itens.length-1){ var c=document.createElement('div'); c.className='connect'; host.appendChild(c); }
