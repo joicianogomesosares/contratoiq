@@ -54,9 +54,25 @@ body{background:#05070F;color:var(--ink)}
 .pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 @media(max-width:760px){.pillars{grid-template-columns:1fr}.hero h1{font-size:40px}}
 .pillar{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:16px;padding:26px 20px;text-align:center;transition:transform .18s,border-color .18s,box-shadow .18s}
-.pillar:hover{transform:translateY(-4px);border-color:rgba(255,201,77,.45);box-shadow:0 12px 34px rgba(0,0,0,.4)}
+.pillar:hover{transform:translateY(-4px) scale(1.02);box-shadow:0 12px 34px rgba(0,0,0,.4)}
+.pillar:hover .ic svg{animation:pilWiggle .4s ease}
+@keyframes pilWiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 .pillar .ic{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;background:radial-gradient(circle at 50% 35%,rgba(255,201,77,.18),rgba(54,224,224,.05));border:1px solid rgba(255,201,77,.35);box-shadow:0 0 22px rgba(255,201,77,.12)}
-.pillar .ic svg{width:30px;height:30px}
+.pillar .ic svg{ width:30px;height:30px }
+.pillar:nth-child(1) .ic{background:radial-gradient(circle at 50% 35%,rgba(70,229,160,.22),transparent);border-color:rgba(70,229,160,.4);box-shadow:0 0 22px rgba(70,229,160,.15)}
+.pillar:nth-child(1) .ic svg{stroke:var(--green)}
+.pillar:nth-child(1):hover{border-color:rgba(70,229,160,.5)}
+.pillar:nth-child(2) .ic{background:radial-gradient(circle at 50% 35%,rgba(54,224,224,.22),transparent);border-color:rgba(54,224,224,.4);box-shadow:0 0 22px rgba(54,224,224,.15)}
+.pillar:nth-child(2) .ic svg{stroke:var(--cyan)}
+.pillar:nth-child(2):hover{border-color:rgba(54,224,224,.5)}
+.pillar:nth-child(3) .ic{background:radial-gradient(circle at 50% 35%,rgba(255,201,77,.22),transparent);border-color:rgba(255,201,77,.4);box-shadow:0 0 22px rgba(255,201,77,.15)}
+.pillar:nth-child(3):hover{border-color:rgba(255,201,77,.5)}
+.pillar:nth-child(4) .ic{background:radial-gradient(circle at 50% 35%,rgba(167,123,255,.24),transparent);border-color:rgba(167,123,255,.4);box-shadow:0 0 22px rgba(167,123,255,.15)}
+.pillar:nth-child(4) .ic svg{stroke:var(--purple)}
+.pillar:nth-child(4):hover{border-color:rgba(167,123,255,.5)}
+.pillar:nth-child(5) .ic{background:radial-gradient(circle at 50% 35%,rgba(255,111,97,.22),transparent);border-color:rgba(255,111,97,.4);box-shadow:0 0 22px rgba(255,111,97,.15)}
+.pillar:nth-child(5) .ic svg{stroke:#FF6F61}
+.pillar:nth-child(5):hover{border-color:rgba(255,111,97,.5)}
 .pillar h4{font-family:var(--head);font-weight:700;font-size:18px;margin:4px 0 8px;color:#fff}
 .pillar p{color:#cdd8ea;font-size:15px;line-height:1.6}
 .steps{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:6px}
@@ -109,7 +125,6 @@ footer{border-top:1px solid var(--line);background:rgba(5,7,15,.6);backdrop-filt
 <div class="content">
 <div class="nav"><div class="logo">CONTRATO<span>IQ</span></div>
   <div class="r"><a href="10_sobre.html" style="color:var(--cyan)">Sobre</a><a href="03_planos.html">Planos</a><a href="09_docs.html">Docs</a><a class="entrar" href="/app">Entrar</a></div></div>
-
 <div class="hero">
   <div class="kicker">MANIFESTO</div>
   <h1><span class="l1">Aprenda uma vez.</span><span class="l2">Domine para sempre.</span></h1>
@@ -121,7 +136,6 @@ footer{border-top:1px solid var(--line);background:rgba(5,7,15,.6);backdrop-filt
   </div>
   <span class="free">Sem cartão. Comece em menos de 1 minuto.</span>
 </div>
-
 <div class="stats-band">
   <div class="stats-inner">
     <div class="stat"><b>15&nbsp;min</b><span>por dia bastam</span></div>
@@ -130,18 +144,15 @@ footer{border-top:1px solid var(--line);background:rgba(5,7,15,.6);backdrop-filt
     <div class="stat"><b>∞</b><span>qualquer assunto</span></div>
   </div>
 </div>
-
 <div class="wrap">
   <div class="block">
     <div class="big-quote">"O problema da educação moderna não é acesso à informação.<br>É <span>retenção</span>, <span>compreensão profunda</span> e <span>aplicação prática</span>."</div>
   </div>
-
   <div class="block">
     <h2>O que somos</h2>
     <p>A maioria das plataformas entrega conteúdo e mede tempo de tela. O ContratoIQ faz o oposto: parte do princípio de que você tem pouco tempo e que cada sessão pode ser sua única chance de aprender aquele assunto. Por isso, cada minuto é desenhado para maximizar compreensão, retenção, aplicação e transferência.</p>
     <p>Você não navega por uma lista de aulas. Você explora um território de conhecimento — e o conquista, conceito por conceito, com prova real de domínio.</p>
   </div>
-
   <div class="block feature">
     <h2>ContratoIQ — o que o nome significa</h2>
     <div class="acro">
@@ -150,7 +161,6 @@ footer{border-top:1px solid var(--line);background:rgba(5,7,15,.6);backdrop-filt
     </div>
     <p style="margin-top:14px">Em uma frase: o ContratoIQ é o seu contrato com a inteligência — ele conduz você do zero à maestria.</p>
   </div>
-
   <div class="block">
     <h2>Nossos cinco princípios</h2>
     <div class="pillars">
@@ -176,7 +186,6 @@ footer{border-top:1px solid var(--line);background:rgba(5,7,15,.6);backdrop-filt
       </div>
     </div>
   </div>
-
   <div class="block" id="como">
     <h2>Como funciona</h2>
     <div class="steps">
@@ -188,7 +197,6 @@ footer{border-top:1px solid var(--line);background:rgba(5,7,15,.6);backdrop-filt
     </div>
     <p style="margin-top:16px">Um motor único (o ContratoIQ Engine) transforma qualquer tema na mesma jornada estruturada — das <b>áreas curriculares</b> (Português, Matemática, História, Geografia, Filosofia, Sociologia, Química, Física e mais) às <b>áreas profissionais</b> (Administração, Economia, Pedagogia, Engenharia de Software e além): mapa de conhecimento, sessões de 15 minutos, revisão inteligente e projetos que provam competência real.</p>
   </div>
-
   <div class="block">
     <h2>Para quem é</h2>
     <p>Para quem quer dominar de verdade e está cansado de "concluir cursos" sem reter nada. E para quem cria conhecimento: qualquer pessoa pode enviar material e transformá-lo em uma jornada gamificada.</p>
@@ -199,18 +207,16 @@ footer{border-top:1px solid var(--line);background:rgba(5,7,15,.6);backdrop-filt
     </div>
   </div>
 </div>
-
 <div class="cta">
   <h2>Comece a dominar hoje.</h2>
   <p>Leva menos de um minuto. E é grátis.</p>
   <a class="btn gold" href="/app">Começar agora — é grátis</a>
   <a class="btn o" href="09_docs.html" style="margin-left:10px">Ler a metodologia</a>
 </div>
-
 <footer>
   <div class="foot-inner">
     <div class="foot-col" style="max-width:280px">
-      <div class="logo" style="font-size:20px;margin-bottom:8px">CONTRATO<span>IQ</span></div>
+      <div class="logo" style="font-size:20px;margin-bottom:8px">CONTRATOIQ</div>
       <p style="font-size:13px;line-height:1.6">Sistema de domínio intelectual: do desconhecimento à maestria, 15 minutos por dia.</p>
     </div>
     <div class="foot-col"><h5>Produto</h5><a href="10_sobre.html">Sobre</a><a href="03_planos.html">Planos</a><a href="04_temas.html">Temas</a><a href="09_docs.html">Documentação</a></div>
